@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Admin Pengaduan Siswa</title>
+    <!-- Memuat Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styling untuk efek menarik */
+        .login-card {
+            backdrop-filter: blur(10px);
+            background-color: rgba(255, 255, 255, 0.05); /* Latar belakang semi-transparan */
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease-in-out;
+        }
+
+        .login-card:hover {
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            transform: translateY(-5px);
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            border-color: #4f46e5; /* Border ungu saat fokus */
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.5);
+            outline: none;
+        }
+
+        /* Gradient untuk tombol */
+        .btn-gradient {
+            background-image: linear-gradient(to right, #4f46e5 0%, #7c3aed 51%, #4f46e5 100%);
+            background-size: 200% auto;
+            transition: 0.5s;
+        }
+
+        .btn-gradient:hover {
+            background-position: right center; /* Efek geser pada hover */
+        }
+
+        /* Styling untuk pesan (pengganti alert) */
+        #message-box {
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen flex items-center justify-center p-4">
+
+    <!-- Kontainer Login Utama -->
+    <div id="login-container" class="login-card w-full max-w-md p-8 rounded-xl shadow-2xl">
+        
+        <!-- Header Halaman -->
+        <div class="text-center mb-8">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.27a11.956 11.956 0 01-7.009-1.928C9.526 2.457 7.039 1.156 4.7 1.092c-1.98.058-3.76.8-5 2.16-1.5 1.5-1.93 3.51-1.93 5.43v6.79c0 1.92.43 3.93 1.93 5.43 1.24 1.36 3.02 2.102 5 2.16.037.001.074.001.112.001h14.19c2.76 0 5-2.24 5-5V7.83c0-1.7-.84-3.32-2.31-4.32z" />
+            </svg>
+            <h1 class="text-3xl font-extrabold text-white mt-4 tracking-tight">Portal Admin Pengaduan</h1>
+            <p class="text-gray-400 mt-2">Masuk untuk mengelola laporan siswa</p>
+        </div>
+
+        <!-- Form Login -->
+        <form id="admin-login-form" onsubmit="handleLogin(event)">
+            
+            <!-- Bidang Username -->
+            <div class="mb-5">
+                <label for="username" class="block text-sm font-medium text-gray-300 mb-2">Nama Pengguna (Admin)</label>
+                <input type="text" id="username" name="username" placeholder="Masukkan username admin" required
+                       class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:ring-indigo-500 focus:border-indigo-500">
+            </div>
+
+            <!-- Bidang Password -->
+            <div class="mb-6">
+                <label for="password" class="block text-sm font-medium text-gray-300 mb-2">Kata Sandi</label>
+                <input type="password" id="password" name="password" placeholder="Masukkan kata sandi" required
+                       class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:ring-indigo-500 focus:border-indigo-500">
+            </div>
+
+            <!-- Tombol Submit -->
+            <button type="submit"
+                    class="btn-gradient w-full text-white font-bold py-3 rounded-lg shadow-lg hover:shadow-indigo-500/50 uppercase tracking-wider">
+                Masuk
+            </button>
+        </form>
+    </div>
+
+    <!-- Kotak Pesan Kustom (Pengganti Alert) -->
+    <div id="message-box" class="fixed top-0 left-0 w-full h-full hidden items-center justify-center bg-black bg-opacity-70">
+        <div class="bg-gray-800 p-6 rounded-lg shadow-xl max-w-sm w-full transform transition-all scale-100">
+            <h3 id="message-title" class="text-xl font-bold mb-3 text-white"></h3>
+            <p id="message-text" class="text-gray-300 mb-4"></p>
+            <button onclick="closeMessage()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-lg transition duration-150">
+                Tutup
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Data login admin dummy (HANYA UNTUK DEMONSTRASI!)
+        const ADMIN_USERNAME = "admin_sekolah";
+        const ADMIN_PASSWORD = "super_rahasia_123";
+
+        const messageBox = document.getElementById('message-box');
+        const messageTitle = document.getElementById('message-title');
+        const messageText = document.getElementById('message-text');
+
+        /**
+         * Menampilkan kotak pesan kustom.
+         * @param {string} title - Judul pesan.
+         * @param {string} text - Isi pesan.
+         * @param {string} type - Tipe pesan ('success' atau 'error').
+         */
+        function showMessage(title, text, type) {
+            messageTitle.textContent = title;
+            messageText.textContent = text;
+            
+            // Mengubah warna judul berdasarkan tipe pesan
+            if (type === 'success') {
+                messageTitle.classList.remove('text-red-400');
+                messageTitle.classList.add('text-green-400');
+            } else if (type === 'error') {
+                messageTitle.classList.remove('text-green-400');
+                messageTitle.classList.add('text-red-400');
+            }
+
+            messageBox.classList.remove('hidden');
+            messageBox.classList.add('flex');
+        }
+
+        /**
+         * Menyembunyikan kotak pesan kustom.
+         */
+        function closeMessage() {
+            messageBox.classList.remove('flex');
+            messageBox.classList.add('hidden');
+        }
+
+        /**
+         * Menangani proses login saat formulir disubmit.
+         * @param {Event} event - Objek event submit formulir.
+         */
+        function handleLogin(event) {
+            event.preventDefault(); // Mencegah reload halaman
+            
+            const usernameInput = document.getElementById('username');
+            const passwordInput = document.getElementById('password');
+
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value;
+
+            // Simulasi pengecekan kredensial
+            if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+                showMessage(
+                    "Login Berhasil!",
+                    "Selamat datang, Admin! Anda akan diarahkan ke Dashboard.",
+                    "success"
+                );
+                
+                // Di aplikasi nyata, Anda akan:
+                // 1. Menyimpan token otentikasi (JWT)
+                // 2. Mengarahkan pengguna ke halaman dashboard
+                setTimeout(() => {
+                    // window.location.href = "/dashboard-admin.html"; // Contoh pengalihan
+                    closeMessage();
+                    // Untuk demo, kita bersihkan input setelah sukses
+                    usernameInput.value = '';
+                    passwordInput.value = '';
+                }, 2000);
+
+            } else {
+                showMessage(
+                    "Login Gagal!",
+                    "Nama pengguna atau kata sandi yang Anda masukkan salah. Mohon periksa kembali.",
+                    "error"
+                );
+            }
+        }
+    </script>
+</body>
+</html>
